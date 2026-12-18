@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Rumble Burgers — Built to Rumble</title>
+<meta name="description" content="Double smash burgers seared to order, crispy fries, thick shakes and the Rumble Box. Built to rumble.">
+<style>
+@font-face{font-family:"Anton";src:url(assets/0508ae3fe8.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Archivo";src:url(assets/5243ede973.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --cream:#f3ead9; --paper:#f7f2e7; --ink:#171310; --char:#100d0b;
+  --orange:#e05a1c; --orange-d:#c74a12; --red:#bf2418;
+  --head:72px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Archivo",system-ui,sans-serif;background:var(--char);color:var(--ink);overflow-x:hidden}
+img{display:block;user-select:none;-webkit-user-drag:none}
+button{font:inherit;cursor:pointer;min-height:44px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+/* ---------- header ---------- */
+header{position:fixed;inset:0 0 auto 0;height:var(--head);z-index:60;background:var(--cream);
+  display:flex;align-items:center;gap:28px;padding:0 clamp(16px,4vw,56px);
+  border-bottom:2px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.badge{width:46px;height:46px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.badge svg{width:30px;height:30px}
+.brand b{font-family:"Anton",sans-serif;font-weight:400;font-size:1.35rem;letter-spacing:.04em;line-height:1}
+.brand small{display:block;font-family:"Archivo";font-size:.58rem;font-weight:700;letter-spacing:.34em;color:var(--orange-d);margin-top:3px}
+nav{display:flex;gap:clamp(14px,3vw,40px)}
+nav a{font-size:.78rem;font-weight:700;letter-spacing:.22em;padding:12px 2px;position:relative}
+nav a::after{content:"";position:absolute;left:0;right:100%;bottom:6px;height:3px;background:var(--orange);transition:right .25s}
+nav a:hover::after{right:0}
+.order-btn{background:var(--orange);color:#fff;border:2px solid var(--ink);padding:0 26px;height:46px;
+  font-weight:700;letter-spacing:.14em;font-size:.8rem;box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s,background .15s}
+.order-btn:hover{background:var(--orange-d);transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.order-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.order-btn .count{display:none;background:#fff;color:var(--orange-d);border-radius:99px;padding:1px 8px;margin-left:8px}
+.order-btn.has .count{display:inline-block}
+
+/* ---------- pinned film ---------- */
+.film{height:760vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1200px;background:var(--char)}
+.bg{position:absolute;inset:0;will-change:transform,opacity,clip-path}
+.bg-black{background:
+  radial-gradient(90% 70% at 68% 42%,#2b211a 0%,#191310 46%,#0b0908 100%)}
+.bg-black::after{content:"";position:absolute;left:8%;right:2%;bottom:9%;height:26%;
+  background:radial-gradient(50% 100% at 50% 50%,rgba(255,190,120,.14),transparent 70%)}
+.bg-white{background:radial-gradient(100% 90% at 62% 40%,#fdfaf2 0%,var(--paper) 55%,#ece1cc 100%);
+  clip-path:inset(0 0 0 100%)}
+.bg-steel{transform:translateY(102%);background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2px,rgba(0,0,0,.05) 2px 3px,transparent 3px 6px),
+  linear-gradient(180deg,#e3e5e6 0%,#c9ccce 34%,#aeb2b5 58%,#8f9498 100%)}
+.bg-steel::before{content:"";position:absolute;left:0;right:0;top:63%;height:3px;background:rgba(255,255,255,.75);
+  box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bg-steel::after{content:"";position:absolute;left:0;right:0;top:63.4%;bottom:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px),
+  linear-gradient(180deg,#9ba0a4,#767c81)}
+
+.actor{position:absolute;left:50%;top:50%;will-change:transform,opacity;pointer-events:none}
+.actor img{width:100%;height:auto}
+#burgerWrap{width:min(47vw,660px);aspect-ratio:1280/1161;z-index:6}
+#burgerWrap .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;will-change:transform}
+.paper{position:absolute;left:-4%;right:-4%;bottom:-3%;height:34%;background:linear-gradient(180deg,#fffdf6,#efe6d2);
+  transform:rotate(-3.5deg);box-shadow:0 24px 40px rgba(0,0,0,.45);z-index:-1}
+.paper::after{content:"";position:absolute;inset:10px;border:2px dashed rgba(191,36,24,.35)}
+.shadow{position:absolute;left:6%;right:6%;bottom:-7%;height:9%;border-radius:50%;z-index:-2;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),transparent 70%);filter:blur(6px)}
+#fries{width:min(16.5vw,235px);z-index:7;filter:drop-shadow(0 22px 20px rgba(0,0,0,.30))}
+#sauce{width:min(11vw,155px);z-index:8;filter:drop-shadow(0 16px 14px rgba(0,0,0,.28))}
+#shake{width:min(14.5vw,205px);z-index:7;filter:drop-shadow(0 22px 20px rgba(0,0,0,.30))}
+#boxOpen{width:min(46vw,660px);z-index:4;filter:drop-shadow(0 30px 30px rgba(0,0,0,.35))}
+#boxClosed{width:min(40vw,575px);z-index:5;filter:drop-shadow(0 30px 30px rgba(0,0,0,.35))}
+
+/* copy blocks */
+.copy{position:absolute;z-index:10;max-width:560px;will-change:transform,opacity}
+.copy .rule{height:4px;width:74px;background:var(--orange);margin-bottom:20px;transform-origin:left}
+.copy .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.34em;color:var(--orange);margin-bottom:14px}
+.copy h1,.copy h2{font-family:"Anton",sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:clamp(3.4rem,8.2vw,7.6rem);line-height:.92;letter-spacing:.005em}
+.copy p{margin-top:20px;font-size:1.02rem;line-height:1.6;max-width:42ch}
+.copy .cta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:54px;padding:0 32px;font-weight:700;letter-spacing:.14em;
+  font-size:.82rem;border:2px solid var(--ink);transition:transform .15s,box-shadow .15s,background .15s,color .15s}
+.btn-solid{background:var(--orange);color:#fff;box-shadow:5px 5px 0 rgba(0,0,0,.85)}
+.btn-solid:hover{background:var(--orange-d);transform:translate(-1px,-1px);box-shadow:6px 6px 0 rgba(0,0,0,.85)}
+.btn-ghost{background:transparent;color:var(--cream);border-color:var(--cream)}
+.btn-ghost:hover{background:var(--cream);color:var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(0,0,0,.85)}
+#copyHero{left:clamp(20px,6vw,96px);top:50%;transform:translateY(-50%);color:var(--cream)}
+#copyHero p{color:#d8cbb2}
+#copy2{right:clamp(20px,6vw,96px);top:50%;transform:translateY(-50%);color:var(--cream)}
+#copy2 p{color:#d8cbb2}
+#copy3{left:clamp(20px,6vw,96px);top:50%;transform:translateY(-50%);color:var(--ink)}
+#copy3 p{color:#4c4234}
+#copy4{right:clamp(20px,6vw,96px);top:50%;transform:translateY(-50%);color:var(--ink)}
+#copy4 p{color:#33383c}
+#copy5{left:clamp(20px,6vw,96px);top:50%;transform:translateY(-50%);color:var(--ink)}
+#copy5 p{color:#33383c}
+.specs{display:flex;gap:26px;margin-top:26px;flex-wrap:wrap}
+.specs div b{font-family:"Anton";font-weight:400;font-size:1.5rem;display:block}
+.specs div span{font-size:.66rem;font-weight:700;letter-spacing:.24em;opacity:.65}
+
+.hud{position:absolute;left:clamp(20px,6vw,96px);bottom:34px;z-index:11;display:flex;align-items:center;gap:16px;
+  color:var(--cream);background:rgba(16,13,11,.55);padding:10px 16px;backdrop-filter:blur(4px)}
+.hud .dots{display:flex;gap:8px}
+.hud .dots i{width:26px;height:4px;background:rgba(255,255,255,.35);display:block;transition:background .3s}
+.hud .dots i.on{background:#fff}
+.hud span{font-size:.68rem;font-weight:700;letter-spacing:.3em}
+.scroll-hint{position:absolute;right:clamp(20px,6vw,96px);bottom:34px;z-index:11;color:#fff;mix-blend-mode:difference;
+  font-size:.68rem;font-weight:700;letter-spacing:.3em;display:flex;align-items:center;gap:10px}
+.scroll-hint::after{content:"";width:2px;height:34px;background:#fff;animation:drip 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* ---------- menu ---------- */
+.menu{position:relative;z-index:20;background:var(--cream);margin-top:-100vh;
+  padding:clamp(70px,10vh,120px) clamp(20px,6vw,96px) 90px;box-shadow:0 -30px 60px rgba(0,0,0,.35)}
+.menu .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.34em;color:var(--orange-d);margin-bottom:12px}
+.menu h2{font-family:"Anton";font-weight:400;text-transform:uppercase;font-size:clamp(3.6rem,10vw,9rem);line-height:.92}
+.menu .sub{margin-top:16px;font-size:1.02rem;color:#4c4234;max-width:56ch;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:52px}
+.card{background:#fffdf6;border:2px solid var(--ink);display:flex;flex-direction:column;overflow:hidden;
+  transition:box-shadow .2s}
+.card.in{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(56px)}to{opacity:1;transform:none}}
+.card:hover{box-shadow:8px 8px 0 var(--ink)}
+.card .ph{height:270px;position:relative;overflow:hidden}
+.card .ph img{position:absolute;inset:6% 4%;width:92%;height:88%;object-fit:contain;transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  filter:drop-shadow(0 16px 16px rgba(0,0,0,.22))}
+.card:hover .ph img{transform:scale(1.05) rotate(-1.2deg)}
+.ph-a{background:radial-gradient(90% 90% at 50% 30%,#3a2c20,#171310)}
+.ph-b{background:radial-gradient(90% 90% at 50% 30%,#f6d9b8,#eec491)}
+.ph-c{background:radial-gradient(90% 90% at 50% 30%,#f3e3c8,#e4cda3)}
+.ph-d{background:radial-gradient(90% 90% at 50% 30%,#f8e7c9,#efd3a0)}
+.ph-e{background:radial-gradient(90% 90% at 50% 30%,#d9dcde,#a9aeb2)}
+.card.wide{grid-column:span 2}
+.card.wide .ph{height:270px}
+.card .body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-family:"Anton";font-weight:400;text-transform:uppercase;font-size:1.55rem;letter-spacing:.02em}
+.card p{font-size:.93rem;line-height:1.55;color:#55493a;flex:1}
+.card .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.price{font-family:"Anton";font-size:1.5rem}
+.add{background:var(--ink);color:var(--cream);border:2px solid var(--ink);padding:0 22px;height:46px;
+  font-weight:700;letter-spacing:.12em;font-size:.76rem;transition:background .15s,color .15s,transform .15s}
+.add:hover{background:var(--orange);color:#fff}
+.add:active{transform:scale(.96)}
+.add.added{background:var(--red);color:#fff}
+.cartbar{margin-top:34px;border:2px solid var(--ink);background:var(--ink);color:var(--cream);
+  display:flex;align-items:center;gap:20px;padding:18px 24px;flex-wrap:wrap}
+.cartbar b{font-family:"Anton";font-weight:400;font-size:1.3rem;letter-spacing:.03em;text-transform:uppercase}
+.cartbar span{color:#cbbfa5;font-size:.92rem}
+.cartbar .total{margin-left:auto;font-family:"Anton";font-size:1.6rem;color:#fff}
+
+/* ---------- story / footer ---------- */
+.story{background:var(--char);color:var(--cream);padding:clamp(70px,11vh,120px) clamp(20px,6vw,96px);
+  display:grid;grid-template-columns:1.2fr .8fr;gap:60px;position:relative;z-index:20}
+.story h2{font-family:"Anton";font-weight:400;text-transform:uppercase;font-size:clamp(2.8rem,6vw,5.4rem);line-height:.95}
+.story h2 em{font-style:normal;color:var(--orange)}
+.story p{margin-top:20px;line-height:1.7;color:#d8cbb2;max-width:52ch}
+.places{display:grid;gap:0;border-top:2px solid #3a3128}
+.places div{display:flex;justify-content:space-between;align-items:baseline;padding:20px 2px;border-bottom:2px solid #3a3128}
+.places b{font-family:"Anton";font-weight:400;font-size:1.4rem;text-transform:uppercase;letter-spacing:.03em}
+.places span{font-size:.78rem;font-weight:700;letter-spacing:.2em;color:#a5936f}
+footer{background:var(--red);color:#fff;padding:56px clamp(20px,6vw,96px) calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  position:relative;z-index:20;overflow:hidden}
+footer .word{font-family:"Anton";text-transform:uppercase;font-size:clamp(2.4rem,10vw,10rem);line-height:.9;white-space:nowrap}
+footer .meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:30px;font-size:.78rem;font-weight:700;letter-spacing:.2em}
+footer .meta a{padding:8px 0}
+footer .meta span{margin-left:auto;letter-spacing:.08em;font-weight:500;opacity:.85}
+.toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:var(--ink);color:var(--cream);z-index:80;padding:15px 26px;
+  font-weight:600;font-size:.92rem;border:2px solid var(--cream);box-shadow:6px 6px 0 rgba(0,0,0,.4);
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s;pointer-events:none;max-width:92vw;text-align:center;
+  opacity:0;visibility:hidden}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+@media (max-width:900px){
+  nav{display:none}
+  .grid{grid-template-columns:1fr 1fr}
+  .card.wide{grid-column:span 2}
+  .story{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  :root{--head:62px}
+  .brand{gap:9px}.brand b{font-size:1.02rem;white-space:nowrap}.brand small{display:none}
+  .badge{width:38px;height:38px}.badge svg{width:24px;height:24px}
+  .order-btn{padding:0 14px;height:42px;font-size:.7rem;white-space:nowrap}
+  #burgerWrap{width:74vw}
+  #fries{width:34vw}#sauce{width:24vw}#shake{width:30vw}
+  #boxOpen{width:88vw}#boxClosed{width:80vw}
+  .copy{left:20px!important;right:20px!important;max-width:none}
+  #copyHero,#copy2,#copy3,#copy4,#copy5{top:calc(var(--head) + 22px)}
+  .hud{gap:10px}.hud .dots i{width:16px}.hud span{font-size:.6rem;letter-spacing:.18em;white-space:nowrap}
+  .copy h1,.copy h2{font-size:clamp(2.6rem,13.5vw,4.2rem)}
+  .copy p{font-size:.93rem;margin-top:10px;max-width:34ch}
+  .copy .rule{margin-bottom:12px}
+  .copy .cta{margin-top:18px}.btn{height:50px;padding:0 22px}
+  .specs{display:none}
+  .grid{grid-template-columns:1fr}
+  .card.wide{grid-column:span 1}
+  .hud{bottom:22px}.scroll-hint{display:none}
+  footer .meta span{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .scroll-hint::after{animation:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="#top" aria-label="Rumble Burgers home">
+    <span class="badge" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none"><path d="M6 20c1-7 8-12 18-12s17 5 18 12H6Z" fill="#f3ead9"/><rect x="5" y="23" width="38" height="5" rx="2.5" fill="#e05a1c"/><path d="M7 32h34c0 5-6 8-17 8S7 37 7 32Z" fill="#f3ead9"/><circle cx="17" cy="14" r="1.6" fill="#bf2418"/><circle cx="25" cy="12" r="1.6" fill="#bf2418"/><circle cx="32" cy="15" r="1.6" fill="#bf2418"/></svg>
+    </span>
+    <span><b>RUMBLE BURGERS</b><small>SMASHED FRESH DAILY</small></span>
+  </a>
+  <nav aria-label="Main">
+    <a href="#menu">MENU</a>
+    <a href="#story">STORY</a>
+    <a href="#locations">LOCATIONS</a>
+  </nav>
+  <button class="order-btn" id="orderBtn" type="button">ORDER NOW<span class="count" id="cartCount">0</span></button>
+</header>
+
+<main id="top">
+  <div class="film" id="film">
+    <div class="stage" id="stage" aria-label="Rumble Burgers product story">
+      <div class="bg bg-black"></div>
+      <div class="bg bg-white" id="bgWhite"></div>
+      <div class="bg bg-steel" id="bgSteel"></div>
+
+      <div class="actor" id="boxOpen"><img src="assets/789dcdb3c5.webp" alt="Open black and red Rumble Box with divided compartments"></div>
+      <div class="actor" id="boxClosed"><img src="assets/a5aa23f2d7.webp" alt="Closed Rumble Burgers meal box with red badge"></div>
+
+      <div class="actor" id="burgerWrap">
+        <div class="shadow" id="burgerShadow"></div>
+        <div class="paper" id="paper"></div>
+        <img class="layer" data-layer="3" src="assets/aa8252ef0f.webp" alt="">
+        <img class="layer" data-layer="2" src="assets/716d010d04.webp" alt="">
+        <img class="layer" data-layer="1" src="assets/74b77aaf0b.webp" alt="">
+        <img class="layer" data-layer="0" src="assets/e7e1a36518.webp" alt="Double smash burger with melted cheese, pickles, onion and rumble sauce">
+      </div>
+
+      <div class="actor" id="fries"><img src="assets/b02dfaf9f2.webp" alt="Red carton of crispy fries"></div>
+      <div class="actor" id="sauce"><img src="assets/fa504264fe.webp" alt="Pot of rumble sauce"></div>
+      <div class="actor" id="shake"><img src="assets/88e46a6571.webp" alt="Thick milkshake with dome lid and striped straw"></div>
+
+      <section class="copy" id="copyHero">
+        <div class="eyebrow">SMASHED FRESH. SERVED LOUD.</div>
+        <h1>Built<br>to<br>Rumble.</h1>
+        <p>Two patties smashed thin on screaming-hot steel, double cheese, pickles, onion and our own rumble sauce in a toasted brioche bun.</p>
+        <div class="cta">
+          <a class="btn btn-solid" href="#menu">ORDER NOW</a>
+          <a class="btn btn-ghost" href="#menu">VIEW MENU</a>
+        </div>
+      </section>
+
+      <section class="copy" id="copy2">
+        <div class="rule"></div>
+        <div class="eyebrow">01 — THE SEAR</div>
+        <h2>Seared<br>to order.</h2>
+        <p>Every patty hits the flat-top raw and gets smashed hard, so the edges go lacy and crisp while the middle stays juicy. Cheese on while it is still spitting.</p>
+        <div class="specs">
+          <div><b>2×</b><span>SMASH PATTIES</span></div>
+          <div><b>90s</b><span>ON THE STEEL</span></div>
+          <div><b>2×</b><span>CHEESE</span></div>
+        </div>
+      </section>
+
+      <section class="copy" id="copy3">
+        <div class="rule"></div>
+        <div class="eyebrow">02 — THE STACK</div>
+        <h2>The<br>build.</h2>
+        <p>Toasted brioche, rumble sauce top and bottom, shredded lettuce, pickles and diced onion. Add crispy fries, a sauce pot for dunking and a shake thick enough to stand a straw in.</p>
+      </section>
+
+      <section class="copy" id="copy4">
+        <div class="rule"></div>
+        <div class="eyebrow">03 — THE FULL SET</div>
+        <h2>The<br>Rumble Box.</h2>
+        <p>The whole line-up in one box: double smash burger, crispy fries, rumble sauce and a thick shake, packed hot and ready to move.</p>
+      </section>
+
+      <section class="copy" id="copy5">
+        <div class="rule"></div>
+        <div class="eyebrow">04 — THE FINISH</div>
+        <h2>Thick<br>shakes.</h2>
+        <p>Spun thick, crowned with whipped cream and sealed under the dome. Vanilla, chocolate or strawberry, every single day.</p>
+      </section>
+
+      <div class="hud" aria-hidden="true">
+        <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <span id="hudLabel">01 / 05 — BUILT TO RUMBLE</span>
+      </div>
+      <div class="scroll-hint" id="scrollHint">SCROLL</div>
+    </div>
+  </div>
+
+  <section class="menu" id="menu">
+    <div class="eyebrow">FRESH OFF THE FLAT-TOP</div>
+    <h2>The Menu.</h2>
+    <p class="sub">Short menu, done properly. Everything is smashed, fried and spun to order, nothing sits under a heat lamp.</p>
+
+    <div class="grid" id="grid">
+      <article class="card">
+        <div class="ph ph-a"><img src="assets/3cb68bbce6.webp" alt="Crispy Double Burger"></div>
+        <div class="body">
+          <h3>Crispy Double Burger</h3>
+          <p>Two smashed patties with lacy crisp edges, double American cheese, pickles, diced onion, lettuce and rumble sauce in toasted brioche.</p>
+          <div class="row"><span class="price">$11.50</span>
+            <button class="add" type="button" data-name="Crispy Double Burger" data-price="11.50">ADD +</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="ph ph-b"><img src="assets/f7b59f725c.webp" alt="Loaded Rumble Fries"></div>
+        <div class="body">
+          <h3>Loaded Rumble Fries</h3>
+          <p>Crispy fries under cheese sauce, crumbled smash beef, jalapeños, pickles, spring onion and a hard drizzle of rumble sauce.</p>
+          <div class="row"><span class="price">$8.90</span>
+            <button class="add" type="button" data-name="Loaded Rumble Fries" data-price="8.90">ADD +</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="ph ph-c"><img src="assets/88e46a6571.webp" alt="Thick Shake"></div>
+        <div class="body">
+          <h3>Thick Shakes</h3>
+          <p>Vanilla, chocolate or strawberry, spun thick and topped with whipped cream under the dome lid.</p>
+          <div class="row"><span class="price">$6.50</span>
+            <button class="add" type="button" data-name="Thick Shake" data-price="6.50">ADD +</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="ph ph-d"><img src="assets/b02dfaf9f2.webp" alt="Crispy Fries"></div>
+        <div class="body">
+          <h3>Crispy Fries</h3>
+          <p>Golden, salted and fried in small batches so every carton lands hot and shattering.</p>
+          <div class="row"><span class="price">$4.90</span>
+            <button class="add" type="button" data-name="Crispy Fries" data-price="4.90">ADD +</button></div>
+        </div>
+      </article>
+
+      <article class="card wide">
+        <div class="ph ph-e"><img src="assets/a5aa23f2d7.webp" alt="The Rumble Box"></div>
+        <div class="body">
+          <h3>The Rumble Box</h3>
+          <p>The full set in one box: Crispy Double Burger, crispy fries, a pot of rumble sauce and a thick shake. Built for one serious appetite, or two sensible ones.</p>
+          <div class="row"><span class="price">$19.90</span>
+            <button class="add" type="button" data-name="The Rumble Box" data-price="19.90">ADD +</button></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="cartbar" aria-live="polite">
+      <b>Your order</b>
+      <span id="cartText">Nothing in the box yet. Add something tasty.</span>
+      <span class="total" id="cartTotal">$0.00</span>
+    </div>
+  </section>
+
+  <section class="story" id="story">
+    <div>
+      <h2>A flat-top,<br>a queue,<br><em>and a rumble.</em></h2>
+      <p>Rumble Burgers started with one steel flat-top and a simple rule: smash it thin, sear it hard, serve it loud. No heat lamps, no holding trays, no shortcuts. Your burger starts cooking when you order it and lands in the box still spitting.</p>
+      <p>The menu stays short on purpose. Burgers, fries, shakes and the box that holds them all, made the same way every day.</p>
+    </div>
+    <div class="places" id="locations">
+      <div><b>Downtown</b><span>OPEN LATE</span></div>
+      <div><b>Riverside</b><span>OPEN LATE</span></div>
+      <div><b>Northgate</b><span>OPEN LATE</span></div>
+      <div><b>Every day</b><span>11AM — LATE</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="word">Rumble Burgers</div>
+  <div class="meta">
+    <a href="#menu">MENU</a>
+    <a href="#story">STORY</a>
+    <a href="#locations">LOCATIONS</a>
+    <span>© 2026 Rumble Burgers. Built to rumble.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var film=document.getElementById('film'), stage=document.getElementById('stage');
+  var bgWhite=document.getElementById('bgWhite'), bgSteel=document.getElementById('bgSteel');
+  var paper=document.getElementById('paper'), shadow=document.getElementById('burgerShadow');
+  var layers=[].slice.call(document.querySelectorAll('.layer')).sort(function(a,b){return a.dataset.layer-b.dataset.layer});
+  var dots=[].slice.call(document.querySelectorAll('#dots i'));
+  var hudLabel=document.getElementById('hudLabel'), hint=document.getElementById('scrollHint');
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var labels=['01 / 05 — BUILT TO RUMBLE','02 / 05 — SEARED TO ORDER','03 / 05 — THE BUILD','04 / 05 — THE RUMBLE BOX','05 / 05 — THICK SHAKES'];
+
+  function clamp(v,a,b){return v<a?a:v>b?b:v}
+  function smooth(t){return t*t*(3-2*t)}
+  /* keyframe track: [[p,{x,y,s,r,o}],...] x/y in % of stage, s scale, r deg, o opacity */
+  function track(keys,p){
+    if(p<=keys[0][0])return keys[0][1];
+    for(var i=1;i<keys.length;i++){
+      if(p<=keys[i][0]){
+        var a=keys[i-1],b=keys[i],t=smooth(clamp((p-a[0])/(b[0]-a[0]),0,1)),out={};
+        for(var k in b[1])out[k]=a[1][k]+(b[1][k]-a[1][k])*t;
+        return out;
+      }
+    }
+    return keys[keys.length-1][1];
+  }
+  function seg(p,a,b){return smooth(clamp((p-a)/(b-a),0,1))}
+
+  var BURGER=[
+    [0.00,{x:18,y:7,s:1.04,r:0,o:1}],
+    [0.25,{x:-17,y:5,s:.80,r:0,o:1}],
+    [0.50,{x:15,y:9,s:.86,r:0,o:1}],
+    [0.72,{x:-20,y:6,s:.50,r:-3,o:1}],
+    [0.84,{x:-20,y:10,s:.48,r:-3,o:1}],
+    [0.90,{x:-20,y:12,s:.46,r:-3,o:0}],
+    [1.00,{x:-20,y:12,s:.46,r:-3,o:0}]
+  ];
+  var FRIES=[
+    [0.00,{x:44,y:-46,s:.7,r:10,o:0}],
+    [0.36,{x:44,y:-46,s:.7,r:10,o:0}],
+    [0.50,{x:-4,y:-21,s:1,r:-5,o:1}],
+    [0.64,{x:-4,y:-21,s:1,r:-5,o:1}],
+    [0.76,{x:-7,y:-2,s:.62,r:3,o:1}],
+    [0.86,{x:-7,y:3,s:.58,r:3,o:1}],
+    [0.91,{x:-7,y:6,s:.55,r:3,o:0}],
+    [1.00,{x:-7,y:6,s:.55,r:3,o:0}]
+  ];
+  var SAUCE=[
+    [0.00,{x:18,y:-52,s:.7,r:0,o:0}],
+    [0.38,{x:18,y:-52,s:.7,r:0,o:0}],
+    [0.50,{x:17,y:-29,s:1,r:0,o:1}],
+    [0.64,{x:17,y:-29,s:1,r:0,o:1}],
+    [0.76,{x:-31,y:15,s:.8,r:0,o:1}],
+    [0.86,{x:-31,y:17,s:.76,r:0,o:1}],
+    [0.91,{x:-31,y:19,s:.72,r:0,o:0}],
+    [1.00,{x:-31,y:19,s:.72,r:0,o:0}]
+  ];
+  var SHAKE=[
+    [0.00,{x:52,y:10,s:.8,r:6,o:0}],
+    [0.38,{x:52,y:10,s:.8,r:6,o:0}],
+    [0.50,{x:39,y:7,s:1,r:2,o:1}],
+    [0.64,{x:39,y:7,s:1,r:2,o:1}],
+    [0.76,{x:-1,y:9,s:.86,r:0,o:1}],
+    [0.88,{x:10,y:9,s:.94,r:0,o:1}],
+    [1.00,{x:37,y:8,s:1.12,r:2,o:1}]
+  ];
+  var BOX_OPEN=[
+    [0.00,{x:-58,y:26,s:.9,r:-7,o:0}],
+    [0.56,{x:-58,y:26,s:.9,r:-7,o:0}],
+    [0.72,{x:-17,y:15,s:1,r:0,o:1}],
+    [0.84,{x:-17,y:15,s:1,r:0,o:1}],
+    [0.92,{x:-8,y:14,s:.96,r:0,o:0}],
+    [1.00,{x:-8,y:14,s:.96,r:0,o:0}]
+  ];
+  var BOX_CLOSED=[
+    [0.00,{x:10,y:16,s:.9,r:0,o:0}],
+    [0.84,{x:6,y:15,s:.92,r:0,o:0}],
+    [0.94,{x:12,y:13,s:1.04,r:0,o:1}],
+    [1.00,{x:12,y:13,s:1.06,r:0,o:1}]
+  ];
+  /* layer separation: offset % of burger height + tilt, staggered explode/reassemble */
+  var LAYER_OFF=[-26,-9,7,22], LAYER_ROT=[-2.4,-1,1,2.2];
+  function sep(i,p){
+    var ex=seg(p,0.05+i*0.025,0.20+i*0.025);          /* explode, top first */
+    var re=seg(p,0.36+(3-i)*0.03,0.485+(3-i)*0.005);  /* reassemble, bottom first */
+    return ex*(1-re);
+  }
+
+  var actors={
+    burgerWrap:BURGER,fries:FRIES,sauce:SAUCE,shake:SHAKE,boxOpen:BOX_OPEN,boxClosed:BOX_CLOSED
+  };
+  var els={};for(var id in actors)els[id]=document.getElementById(id);
+  var copies={
+    copyHero:[[0,{o:1,y:0}],[0.05,{o:1,y:0}],[0.15,{o:0,y:-70}],[1,{o:0,y:-70}]],
+    copy2:[[0,{o:0,y:70}],[0.15,{o:0,y:70}],[0.26,{o:1,y:0}],[0.35,{o:1,y:0}],[0.44,{o:0,y:-70}],[1,{o:0,y:-70}]],
+    copy3:[[0,{o:0,y:70}],[0.40,{o:0,y:70}],[0.51,{o:1,y:0}],[0.60,{o:1,y:0}],[0.68,{o:0,y:-70}],[1,{o:0,y:-70}]],
+    copy4:[[0,{o:0,y:70}],[0.64,{o:0,y:70}],[0.75,{o:1,y:0}],[0.83,{o:1,y:0}],[0.90,{o:0,y:-70}],[1,{o:0,y:-70}]],
+    copy5:[[0,{o:0,y:70}],[0.86,{o:0,y:70}],[0.96,{o:1,y:0}],[1,{o:1,y:0}]]
+  };
+  var copyEls={};for(var cid in copies)copyEls[cid]=document.getElementById(cid);
+
+  var target=0,current=0,raf=null,start=performance.now();
+  function progress(){
+    var vh=window.innerHeight;
+    var total=film.offsetHeight-2*vh; /* last vh is the menu rising over the stage */
+    return clamp(window.scrollY/Math.max(total,1),0,1);
+  }
+  function render(p,time){
+    var W=stage.clientWidth,H=stage.clientHeight;
+    var small=W<640, xf=small?0.42:1, yAdd=small?21:0;
+    var bob=reduced?0:Math.sin(time/900)*0.55;
+    var levitate=seg(p,0.36,0.5)*(1-seg(p,0.62,0.74));
+
+    for(var id in actors){
+      var v=track(actors[id],p);
+      var bobY=(id==='fries'||id==='sauce'||id==='shake')?bob*levitate*(id==='sauce'?1.4:1):0;
+      var extra='';
+      if(id==='boxOpen'){var fold=seg(p,0.84,0.92);extra=' rotateX('+(fold*38)+'deg) scaleY('+(1-fold*0.25)+')';}
+      if(id==='boxClosed'){var settle=seg(p,0.84,0.96);extra=' rotateX('+((1-settle)*-24)+'deg)';}
+      els[id].style.transform='translate(-50%,-50%) translate('+(v.x*xf/100*W)+'px,'+((v.y+yAdd+bobY)/100*H)+'px) rotate('+v.r+'deg) scale('+v.s*(small&&id==='burgerWrap'?0.92:1)+')'+extra;
+      els[id].style.opacity=v.o;
+      els[id].style.visibility=v.o<=0.01?'hidden':'visible';
+    }
+    /* burger layers */
+    for(var i=0;i<4;i++){
+      var s=sep(i,p);
+      var floatY=reduced?0:Math.sin(time/800+i*1.3)*0.8*s;
+      layers[i].style.transform='translateY('+(LAYER_OFF[i]*s+floatY)+'%) rotate('+(LAYER_ROT[i]*s)+'deg)';
+      layers[i].style.filter=s>0.02?'drop-shadow(0 '+(16*s)+'px '+(18*s)+'px rgba(0,0,0,'+(0.30*s)+'))':'none';
+    }
+    paper.style.opacity=1-seg(p,0.04,0.14);
+    var sepAvg=sep(0,p);
+    shadow.style.opacity=0.9-sepAvg*0.45;
+    shadow.style.transform='scaleX('+(1+sepAvg*0.25)+')';
+
+    /* backgrounds: black -> white wipe -> steel counter rises */
+    var wipe=seg(p,0.30,0.46);
+    bgWhite.style.clipPath='inset(0 0 0 '+((1-wipe)*100)+'%)';
+    var steel=seg(p,0.58,0.72);
+    bgSteel.style.transform='translateY('+((1-steel)*102)+'%)';
+
+    for(var cid in copies){
+      var c=track(copies[cid],p);
+      var base=small?'':'translateY(-50%) ';
+      copyEls[cid].style.transform=base+'translateY('+c.y+'px)';
+      copyEls[cid].style.opacity=c.o;
+      copyEls[cid].style.visibility=c.o<=0.01?'hidden':'visible';
+      copyEls[cid].style.pointerEvents=c.o>0.6?'auto':'none';
+    }
+    var idx=clamp(Math.round(p*4),0,4);
+    dots.forEach(function(d,i){d.classList.toggle('on',i===idx)});
+    if(hudLabel.textContent!==labels[idx])hudLabel.textContent=labels[idx];
+    hint.style.opacity=1-seg(p,0.01,0.06);
+  }
+  function loop(now){
+    target=progress();
+    current+=(target-current)*0.085;
+    if(Math.abs(target-current)<0.0004)current=target;
+    render(current,now-start);
+    raf=requestAnimationFrame(loop);
+  }
+  raf=requestAnimationFrame(loop);
+  window.addEventListener('resize',function(){render(current,performance.now()-start)});
+
+  /* menu cards rise in */
+  var cards=[].slice.call(document.querySelectorAll('.card'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          var i=cards.indexOf(e.target);
+          e.target.style.animationDelay=((i%3)*0.12)+'s';
+          e.target.classList.add('in');io.unobserve(e.target);
+        }
+      });
+    },{threshold:0.05,rootMargin:'0px 0px 320px 0px'});
+    cards.forEach(function(c){io.observe(c)});
+  }else{cards.forEach(function(c){c.classList.add('in')})}
+
+  /* cart */
+  var count=0,total=0,items={};
+  var orderBtn=document.getElementById('orderBtn'),cartCount=document.getElementById('cartCount');
+  var cartText=document.getElementById('cartText'),cartTotal=document.getElementById('cartTotal');
+  var toast=document.getElementById('toast'),toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;toast.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show')},2400);
+  }
+  document.querySelectorAll('.add').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var name=btn.dataset.name,price=parseFloat(btn.dataset.price);
+      count++;total+=price;items[name]=(items[name]||0)+1;
+      cartCount.textContent=count;orderBtn.classList.add('has');
+      cartTotal.textContent='$'+total.toFixed(2);
+      cartText.textContent=Object.keys(items).map(function(k){return items[k]+' × '+k}).join('  ·  ');
+      btn.textContent='ADDED ✓';btn.classList.add('added');
+      setTimeout(function(){btn.textContent='ADD +';btn.classList.remove('added')},1300);
+      showToast(name+' added to your order');
+    });
+  });
+  orderBtn.addEventListener('click',function(){
+    document.getElementById('menu').scrollIntoView({behavior:reduced?'auto':'smooth'});
+    if(count>0)showToast(count+(count===1?' item':' items')+' in your order — $'+total.toFixed(2));
+  });
+})();
+</script>
+</body>
+</html>
